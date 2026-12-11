@@ -32,6 +32,7 @@ Typical structure:
 - `style.css` – Shared site-wide styles
 - `robots.txt` – Basic crawler instructions
 - `sitemap.xml` – Sitemap for search engines, kept in sync with live pages
+- `sitemap.txt` – Plain-text list of the same public page URLs
 - `assets/` – Images and other static assets
 
 ---
@@ -70,9 +71,11 @@ Shared layout and includes:
   - `_includes/lightbox-gallery.html`
   - `_includes/script-home-events-carousel.html`
   - `_includes/schema-localbusiness.html`
-  - `_includes/schema-home.html`
   - `_includes/schema-events.html`
   - `_includes/schema-gallery.html`
+
+Home uses `schema: home` to load both the LocalBusiness and Events schema
+includes; there is no separate Home schema include.
 
 Pages use Jekyll front matter to opt into page-specific behavior. Example:
 
@@ -151,7 +154,8 @@ which is available at:
 
 Important behavior:
 
-- The main Events page shows active events only.
+- The main event-card list on the Events page shows active events only; past
+  events appear in the collapsible archive below it.
 - Recent events use `status_buffer_days: 1`, so their archive cutoff is midnight
   at the start of the day after the end date, in the build's timezone. The
   calculation uses the end date rather than the event's closing time.
@@ -170,7 +174,8 @@ Important behavior:
 - Links to `/events/#past-events` automatically expand the archive; the Home
   and Shop "Buy in Person" sections use this deep link.
 - Event details open in a lightbox.
-- The lightbox can navigate through all events, including past events.
+- The Events page lightbox can navigate through all events, including past
+  events. The Home page lightbox contains active events only.
 - Event schema is generated from `_event_data/` through `_includes/schema-events.html`.
 - Events use `dataLayer.push()` analytics events only; GA4 is handled through GTM.
 
@@ -263,7 +268,15 @@ Expected Ruby version:
 3.1.6
 ```
 
-From the repo root:
+For first-time setup, activate Ruby 3.1.6 with `rbenv`, then install the locked
+Bundler version and dependencies from the repo root:
+
+```bash
+gem install bundler -v 2.6.9
+bundle install
+```
+
+To preview the site:
 
 ```bash
 bundle exec jekyll serve
@@ -319,7 +332,15 @@ General guidelines for future updates:
 - Use `dataLayer.push()` for custom interaction tracking.
 - Do not duplicate full HTML shell code inside individual pages.
 - Keep Contact form labels/options in `_data/contact_form.yml` where possible.
-- Use `page_styles` front matter and `_includes/styles-*.html` for page-specific CSS.
+- Use `page_styles` front matter and `_includes/styles-*.html` for page-specific
+  CSS. Home uses `home_styles: true` instead; Events includes its styles directly
+  in `events/index.html`. Home also includes the shared event-component styles
+  directly.
+- Both `sitemap.xml` and `sitemap.txt` are maintained manually and referenced by
+  `robots.txt`. Keep their URL lists in sync when adding or removing public
+  pages. Update the affected pages' `<lastmod>` dates in `sitemap.xml` when their
+  content changes; `sitemap.txt` has no dates. Event changes can affect both Home
+  and Events, so update both dates when applicable.
 
 ---
 
