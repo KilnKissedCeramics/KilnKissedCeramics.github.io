@@ -152,8 +152,14 @@ which is available at:
 Important behavior:
 
 - The main Events page shows active events only.
-- An event is treated as active until 2 days after its end date.
-- Past events move into a compact, collapsible archive after that buffer.
+- Recent events use `status_buffer_days: 1`, so their archive cutoff is midnight
+  at the start of the day after the end date, in the build's timezone. The
+  calculation uses the end date rather than the event's closing time.
+- Event status is calculated during the Jekyll build. Trigger a manual rebuild
+  after the cutoff to move the event into the compact, collapsible Past archive
+  and remove it from the Home carousel.
+- Older event records still use `status_buffer_days: 2`; the template fallback
+  is also 2 when that setting is omitted.
 - The archive groups past events by year, shows a dynamic count for each year,
   expands the current year by default, and keeps older years collapsed.
 - If the current year has no past events, the newest available year expands
